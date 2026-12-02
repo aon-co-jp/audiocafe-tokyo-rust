@@ -396,6 +396,13 @@ pub fn fuse_top(ac_html: &str, ar_html: &str) -> String {
         part.push_str(&dedupe(&ar_body[a..e], &mut seen));
     }
     let part = scope_styles(&part);
+    // 重複として除いたかたまりの要素を、残ったスクリプトが探すことがある。
+    // 見つからなくても止まらないよう `getElementById(..).x` を `?.` にする。
+    static GEBI: once_cell::sync::Lazy<regex::Regex> = once_cell::sync::Lazy::new(|| {
+        regex::Regex::new(r"(document\.(?:getElementById|querySelector)\('[^'()]*'\))\.(addEventListener|classList)\b").unwrap()
+    });
+    // 代入先になりうるもの(`.style.x = ...` など)は `?.` にできない(構文エラーになる)ので対象外。
+    let part = GEBI.replace_all(&part, "$1?.$2");
     let section = format!(
         "\n<section class=\"nevico-aruaru\" id=\"aruaru-tokyo\" style=\"border-top:3px solid #ff7a45;margin-top:2rem;padding-top:1rem\">\n\
 <p style=\"text-align:center;font-weight:800;font-size:1.3rem;margin:.5rem 0 1rem\">aruaru.tokyo</p>\n{part}\n</section>\n"
