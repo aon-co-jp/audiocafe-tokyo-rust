@@ -22,6 +22,7 @@
 //! それ以外のオブジェクト配列・ネストしたオブジェクトは再帰)。
 
 mod cron;
+mod nevico;
 mod i18n_pages;
 mod static_files;
 mod lady_cron;
@@ -4002,6 +4003,8 @@ async fn main() -> Result<(), std::io::Error> {
         // 2段は多言語ページ→静的ファイル、1・3・4段は静的ファイル、5段以上は404(従来どおり)。
         .fallback(Arc::new(|req, _p: Params| Box::pin(async move { page_or_static(req).await })));
 
+    // nevico.jp(ロゴだけ差し替えた audiocafe.tokyo の写し)の受け口、127.0.0.1:4402。
+    nevico::spawn().await?;
     tracing::info!("audiocafe-tokyo-server listening on 127.0.0.1:4400");
     let (_, handle) = hyper_compat::serve(router, "127.0.0.1:4400".parse().unwrap()).await?;
     handle.await.map_err(|e| std::io::Error::other(e))?;
