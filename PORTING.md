@@ -363,3 +363,20 @@ Policy: REST abolished (Connect/gRPC), JSON via RS-JSON. Chat in Japanese only. 
 ## 2026-11-30 本番反映: 路径パラメーター経路の廃止(fallback化) / Deployed: path-parameter routes replaced by fallback
 **日本語**: `babe5ec`(RPoem `13f431a` の `Router::fallback`)を含む `feefd10` を Ubuntu-24.04 で作り(glibc 2.38、検査OK)、本番を入れ替えた(旧版 `audiocafe-tokyo-server.before-fallback-20261130`)。実測: `/` 200、`/aruaru/index-ar.php` 200、不明言語 `/aruaru/index-xx.php` 404、エラーログ0。Rust本体は5段のパスに404を返す(127.0.0.1:4400で確認)。公開URLで200になるのは前面サーバーが別の受け口へ回すためで、今回の変更とは無関係。
 **English**: Built `feefd10` (including `babe5ec`, which uses RPoem `13f431a` `Router::fallback`) in Ubuntu-24.04 (glibc 2.38, check OK) and swapped production (old binary `audiocafe-tokyo-server.before-fallback-20261130`). Measured: `/` 200, `/aruaru/index-ar.php` 200, unknown language 404, no error log. The Rust server itself returns 404 for a 5-segment path (checked on 127.0.0.1:4400); the public 200 comes from the front server routing it to another backend, unrelated to this change.
+
+## 2026-12-02 nevico.jp(audiocafe.tokyo と aruaru.tokyo の融合) / nevico.jp (audiocafe.tokyo + aruaru.tokyo fused)
+**日本語**: ユーザー指示で nevico.jp を新設。同じプログラム(audiocafe-tokyo-server)が 127.0.0.1:4402 でも待ち受け(`src/nevico.rs`)、open-web-server の `domains.toml` で `nevico.jp`・`www.nevico.jp` をそこへ振り分ける。
+- トップ `/` = audiocafe.tokyo のトップ(**ロゴの文字だけ nevico.jp**、グラデーション・キャンバスはそのまま)+ aruaru.tokyo のトップから**重ならない部分だけ**(`<section class="nevico-aruaru">`、aruaru 側の `<style>` は `@scope` で中だけに効かせる)。
+- 重複の判定: 同じ YouTube 動画ID、同じ文書(タグの境目の断片が既に出ていて、新しい文が20文字未満)。既出の動画のかたまりは、新しい文が題名程度(120文字未満)なら除く。aruaru 内の重複も除く。
+- 他のパス: audiocafe.tokyo を先に、404 なら aruaru.tokyo。`/index.php` は旧PHP(4401)。
+- **自動同期**: コピーは持たず毎回元から取る(トップだけ5分保存)。両サイトを変えれば最大5分で nevico.jp に反映される。
+- 実測(本番データ): 動画は両サイトの合計182本すべてが残り重複0、消えたのは既出動画の題名だけ。融合は約0.3秒。本番で nevico.jp/www.nevico.jp 200、`/aruaru`・`/index.php`・aruaru 専用の `/open-aruaru-runo-iLumi`・`/style.css`・動画も 200、他サイトも 200・エラー0。ブラウザで白画面なし・ロゴ nevico.jp を確認。旧バイナリ `target/release/audiocafe-tokyo-server.before-nevico-20261202`、`domains.toml.before-nevico-20261202`。
+- **未了**: nevico.jp の DNS が未設定(どこからも名前解決できない)。所有者がドメインの DNS に `nevico.jp` と `www.nevico.jp` の A レコード `160.251.237.162` を登録すれば、VPS のタイマー `nevico-cert-wait.timer`(10分ごと、正本 `runo/tools/nevico-cert-wait.*`)が証明書を自動取得し HTTPS が有効になる。aruaru 側のスクリプトが除いた要素を探す場合は `getElementById(..)?.addEventListener` に直して止まらないようにした(代入の形は対象外)。
+
+**English**: New site nevico.jp at the user's request. The same program listens on 127.0.0.1:4402 (`src/nevico.rs`), and open-web-server's `domains.toml` routes `nevico.jp` and `www.nevico.jp` there.
+- `/` = the audiocafe.tokyo top page (**only the logo text becomes nevico.jp**; gradient and canvas unchanged) plus **only the non-overlapping parts** of the aruaru.tokyo top page (`<section class="nevico-aruaru">`; aruaru's `<style>` is limited to it with `@scope`).
+- Duplicates: same YouTube video ID, or the same document (all tag-boundary fragments already shown, under 20 new characters). Blocks whose videos are all already shown are dropped when their new text is title-sized (under 120 characters). Duplicates inside aruaru are removed too.
+- Other paths: audiocafe.tokyo first, aruaru.tokyo on 404; `/index.php` goes to the legacy PHP (4401).
+- **Automatic sync**: no copy is stored; content is fetched from the origin each time (top page cached 5 minutes), so changes to either site reach nevico.jp within 5 minutes.
+- Measured on production data: all 182 unique videos of both sites remain with zero duplicates; only titles of already-shown videos were dropped; fusion takes about 0.3 s. In production nevico.jp/www.nevico.jp, `/aruaru`, `/index.php`, aruaru-only paths and assets return 200; other sites 200, no errors; browser check: no white screen, logo nevico.jp. Rollback: `audiocafe-tokyo-server.before-nevico-20261202`, `domains.toml.before-nevico-20261202`.
+- **Open**: nevico.jp has no DNS yet. Once the owner adds A records `nevico.jp` and `www.nevico.jp` -> `160.251.237.162`, the VPS timer `nevico-cert-wait.timer` (every 10 minutes; source `runo/tools/nevico-cert-wait.*`) issues the certificate and HTTPS goes live.
