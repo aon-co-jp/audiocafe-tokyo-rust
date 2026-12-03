@@ -59,6 +59,11 @@ const RUNO_TOKYO_URL: &str = "https://runo.tokyo/";
 /// ユーザー提供のブログ記事(タイトルをリンクテキストにし、URLそのものは
 /// 表示しない、2026-07-20追記)。トップページのYouTube紹介タイトルの
 /// 上に配置する(ユーザー指示)。
+const GITHUB_LINE_HTML: &str = r#"<p id="github-line" style="margin:0;padding:.45rem .8rem;text-align:center;font-weight:bold;border-bottom:1px solid rgba(128,128,128,.5);"><a href="https://github.com/aon-co-jp" target="_blank" rel="noopener noreferrer">GitHub: https://github.com/aon-co-jp</a></p>"#;
+/// トップ上部の掲示(特許草案)。本文はリポジトリに置かず公開用ファイルから読む(消せば非表示)。
+fn patent_top_html() -> String {
+    std::fs::read_to_string("/var/www/audiocafe.tokyo/manual/cnf-patent/top.html").unwrap_or_default()
+}
 const EASYWEB_LINE_HTML: &str = r#"<p id="easy-web-line" style="margin:0;padding:.45rem .8rem;text-align:center;font-size:.95rem;border-bottom:1px solid rgba(128,128,128,.5);"><a href="https://easy-web.tokyo/" style="font-weight:bold;">🛠 作ったツールの紹介 / Tools we build: RFastAPI・RMojo・2FastAPI ほか → easy-web.tokyo</a></p>"#;
 
 const TOP_AMP_HTML: &str = r#"<p class="note" style="font-size:1.2rem"><strong>最新: VER8 と AVアンプ (SV-VER10) — 電源入力の設計案 (100〜240V 自動対応・50/60Hz・電力線での機器認識・双方が対応のときだけ 120Hz) / Latest: power-input design</strong><br><a href="https://github.com/aon-co-jp/open-network-amp/tree/main/VER8" target="_blank" rel="noopener noreferrer">VER8</a> · <a href="/analog-amp/ver8-volume.html" target="_blank" rel="noopener noreferrer">VER8 音量の回路図と説明 (10言語: 日・英・独・露・ウクライナ・伊・仏・西・アラビア・ペルシャ)</a> · <a href="/analog-amp/sv11-volume.html" target="_blank" rel="noopener noreferrer">SV-VER11 音量の回路図と説明 (10言語)</a> · <a href="/analog-amp/ver8-volume-10lang.pdf" target="_blank" rel="noopener noreferrer">VER8 ハイブリッド音量(見直し版)の回路図 PDF (10言語)</a> · <a href="https://github.com/aon-co-jp/open-network-amp/blob/main/VER8/power_input.jpg" target="_blank" rel="noopener noreferrer">VER8 概念図と8言語の説明</a> · <a href="https://github.com/aon-co-jp/open-network-amp/blob/main/VER8/power-input-design-ja.md" target="_blank" rel="noopener noreferrer">詳細 (日本語)</a> · <a href="https://github.com/aon-co-jp/open-av-amp/tree/main/SV-VER11" target="_blank" rel="noopener noreferrer">AVアンプ SV-VER11 (ハイブリッド音量 0.5dB)</a> · <a href="/analog-amp/sv11-volume-10lang.pdf" target="_blank" rel="noopener noreferrer">SV-VER11 音量の回路図 PDF (10言語)</a> · <a href="https://github.com/aon-co-jp/open-av-amp/tree/main/SV-VER10" target="_blank" rel="noopener noreferrer">AVアンプ SV-VER10</a> · <a href="https://github.com/aon-co-jp/open-av-amp/blob/main/SV-VER10/power_input.jpg" target="_blank" rel="noopener noreferrer">SV-VER10 概念図と8言語の説明</a></p>
@@ -3963,7 +3968,7 @@ async fn main() -> Result<(), std::io::Error> {
                     let query = hyper_compat::query_params(&req);
                     hyper_compat::html_response(StatusCode::OK, page_shell("AUDIOCAFE | World — Select Your Language", &render_top_body(&query)).replacen("<body>
 ", &format!("<body>
-{}{}{}{}{}{}{}{}", include_str!("site_search.html"), include_str!("yf23_videos.html"), EASYWEB_LINE_HTML, smartphone_corner_html(), TOP_AMP_HTML, LAWN_TOP_HTML, HDD_LINKS_HTML, AEON_TRAINING_HTML), 1))
+{}{}{}{}{}{}{}{}{}{}", include_str!("site_search.html"), GITHUB_LINE_HTML, patent_top_html(), include_str!("yf23_videos.html"), EASYWEB_LINE_HTML, smartphone_corner_html(), TOP_AMP_HTML, LAWN_TOP_HTML, HDD_LINKS_HTML, AEON_TRAINING_HTML), 1))
                 })
             }),
         )
