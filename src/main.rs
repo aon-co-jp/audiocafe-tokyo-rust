@@ -60,10 +60,24 @@ const RUNO_TOKYO_URL: &str = "https://runo.tokyo/";
 /// 表示しない、2026-07-20追記)。トップページのYouTube紹介タイトルの
 /// 上に配置する(ユーザー指示)。
 const GITHUB_LINE_HTML: &str = r#"<p id="github-line" style="margin:0;padding:.45rem .8rem;text-align:center;font-weight:bold;border-bottom:1px solid rgba(128,128,128,.5);"><a href="https://github.com/aon-co-jp" target="_blank" rel="noopener noreferrer">GitHub: https://github.com/aon-co-jp</a></p>"#;
-/// トップ上部の掲示(特許草案)。本文はリポジトリに置かず公開用ファイルから読む(消せば非表示)。
+/// トップの特許(草案2種類)は、全文ではなくリンクを折りたたんで出す。公開ファイルを消せばそのリンクも消える。
 fn patent_top_html() -> String {
-    std::fs::read_to_string("/var/www/audiocafe.tokyo/manual/cnf-patent/top.html").unwrap_or_default()
+    const DIR: &str = "/var/www/audiocafe.tokyo/manual/cnf-patent";
+    const URL: &str = "https://audiocafe.tokyo/manual/cnf-patent";
+    let items: String = [
+        ("ja.html", "en.html", "特許出願の草案 パート1"),
+        ("part2-ja.html", "part2-en.html", "特許出願の草案 パート2"),
+    ]
+    .iter()
+    .filter(|(ja, _, _)| std::path::Path::new(DIR).join(ja).exists())
+    .map(|(ja, en, name)| format!(r#"<li><a href="{URL}/{ja}">{name}(日本語)</a> / <a href="{URL}/{en}">English</a></li>"#))
+    .collect();
+    if items.is_empty() {
+        return String::new();
+    }
+    format!(r#"<details id="patent-links" style="max-width:56rem;margin:.6rem auto;padding:.3rem 1rem;border:1px solid rgba(128,128,128,.5);border-radius:10px;text-align:left;line-height:1.9;"><summary style="cursor:pointer;font-weight:bold;">📄 特許出願の草案(2種類・未出願)/ Patent drafts</summary><p style="margin:.3rem 0;">CNF(セルロースナノファイバー)複合建材と、耐雷構造を備えた輸送機器用複合構造体</p><ul style="margin:.3rem 0 .6rem;padding-left:1.4rem;">{items}</ul></details>"#)
 }
+const SMARTPHONE_LINK_HTML: &str = r#"<details id="smartphone-link" style="max-width:56rem;margin:.6rem auto;padding:.3rem 1rem;border:1px solid rgba(128,128,128,.5);border-radius:10px;text-align:left;line-height:1.9;"><summary style="cursor:pointer;font-weight:bold;">📱 スマホ特集 / Smartphone picks</summary><p style="margin:.3rem 0 .6rem;"><a href="https://aruaru.tokyo/smartphone">2026年10月 スマホ紹介(楽天モバイル)を見る / October 2026 Smartphone Picks (Rakuten Mobile)</a></p></details>"#;
 const EASYWEB_LINE_HTML: &str = r#"<p id="easy-web-line" style="margin:0;padding:.45rem .8rem;text-align:center;font-size:.95rem;border-bottom:1px solid rgba(128,128,128,.5);"><a href="https://easy-web.tokyo/" style="font-weight:bold;">🛠 作ったツールの紹介 / Tools we build: RFastAPI・RMojo・2FastAPI ほか → easy-web.tokyo</a></p>"#;
 
 const TOP_AMP_HTML: &str = r#"<p class="note" style="font-size:1.2rem"><strong>最新: VER8 と AVアンプ (SV-VER10) — 電源入力の設計案 (100〜240V 自動対応・50/60Hz・電力線での機器認識・双方が対応のときだけ 120Hz) / Latest: power-input design</strong><br><a href="https://github.com/aon-co-jp/open-network-amp/tree/main/VER8" target="_blank" rel="noopener noreferrer">VER8</a> · <a href="/analog-amp/ver8-volume.html" target="_blank" rel="noopener noreferrer">VER8 音量の回路図と説明 (10言語: 日・英・独・露・ウクライナ・伊・仏・西・アラビア・ペルシャ)</a> · <a href="/analog-amp/sv11-volume.html" target="_blank" rel="noopener noreferrer">SV-VER11 音量の回路図と説明 (10言語)</a> · <a href="/analog-amp/ver8-volume-10lang.pdf" target="_blank" rel="noopener noreferrer">VER8 ハイブリッド音量(見直し版)の回路図 PDF (10言語)</a> · <a href="https://github.com/aon-co-jp/open-network-amp/blob/main/VER8/power_input.jpg" target="_blank" rel="noopener noreferrer">VER8 概念図と8言語の説明</a> · <a href="https://github.com/aon-co-jp/open-network-amp/blob/main/VER8/power-input-design-ja.md" target="_blank" rel="noopener noreferrer">詳細 (日本語)</a> · <a href="https://github.com/aon-co-jp/open-av-amp/tree/main/SV-VER11" target="_blank" rel="noopener noreferrer">AVアンプ SV-VER11 (ハイブリッド音量 0.5dB)</a> · <a href="/analog-amp/sv11-volume-10lang.pdf" target="_blank" rel="noopener noreferrer">SV-VER11 音量の回路図 PDF (10言語)</a> · <a href="https://github.com/aon-co-jp/open-av-amp/tree/main/SV-VER10" target="_blank" rel="noopener noreferrer">AVアンプ SV-VER10</a> · <a href="https://github.com/aon-co-jp/open-av-amp/blob/main/SV-VER10/power_input.jpg" target="_blank" rel="noopener noreferrer">SV-VER10 概念図と8言語の説明</a></p>
@@ -2874,27 +2888,7 @@ const AEON_TRAINING_HTML: &str = r#"<section id="aeon-ai-training" style="max-wi
 </section>
 "#;
 
-const LAWN_TOP_HTML: &str = r#"<section class="lawn-top" style="max-width:56rem;margin:1rem auto;padding:.8rem 1rem;border:1px solid rgba(128,128,128,.5);border-radius:10px;text-align:left;line-height:1.8;font-size:1.1rem;"><style>.lawn-top table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6rem 0}.lawn-top th,.lawn-top td{border:1px solid rgba(128,128,128,.5);padding:.35rem .5rem;text-align:center}.lawn-top th{background:rgba(120,160,100,.25)}.lawn-top .tw{overflow-x:auto}</style>
-<div style="margin:0 0 1rem;font-size:1.1rem;">
-<p style="margin:0 0 .6rem;"><strong>安全性の高い雑草用ワイヤーソー</strong><br><a href="https://www.youtube.com/results?search_query=%E5%AE%89%E5%85%A8%E6%80%A7%E3%81%AE%E9%AB%98%E3%81%84%E9%9B%91%E8%8D%89%E7%94%A8%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC%E3%82%BD%E3%83%BC" target="_blank" rel="noopener noreferrer">YouTubeで検索</a></p>
-<p style="margin:0 0 .6rem;"><strong>雑草除去　熱湯　ケルヒャー</strong><br>雑草は熱湯で除去した方が除草剤より一般的に長く雑草は生えて来ない様です。<br><a href="https://www.youtube.com/results?search_query=%E9%9B%91%E8%8D%89%E9%99%A4%E5%8E%BB%E3%80%80%E7%86%B1%E6%B9%AF%E3%80%80%E3%82%B1%E3%83%AB%E3%83%92%E3%83%A3%E3%83%BC" target="_blank" rel="noopener noreferrer">YouTubeで検索</a></p>
-<p style="margin:0;"><strong>自然由来の素材　セルロースナノファイバーで雑草を抑制する実験　富士市と日本製紙が共同実施　静岡</strong><br><a href="https://www.youtube.com/watch?v=5bWEtmNw488" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=5bWEtmNw488</a></p>
-</div>
-<h2 style="font-size:1.3rem;margin:0 0 .5rem;">雑草対策</h2>
-<p style="margin:0 0 .6rem;">雑草は、熱湯をケルヒャー(高圧洗浄機の温水)で除草したり、金属の刃ではなくワイヤー(針金・ナイロンコード)の刃で刈るべきです。</p>
-<p style="margin:0 0 .3rem;"><strong>熱湯での除草:</strong> 薬剤を使わず子どもやペットがいる場所でも安心、低コスト。ただし根まで枯れにくく、土中の微生物への影響や火傷、コンクリートのヒビに注意。コンクリートの隙間・砂利道向き。</p>
-<p style="margin:0 0 .6rem;"><strong>ワイヤー(ナイロンコード)の刃:</strong> 石やフェンスに当たっても刃が欠けず跳ね返りが少なく安全で、キワ刈りに向く。ただし草や小石が飛び散るため防護メガネが必須、太い茎や笹は不向きで、コードは消耗します。塀のキワ・石の多い場所向き。広い場所や太い雑草は金属刃(チップソー)が効率的。</p>
-<h2 style="font-size:1.3rem;margin:1rem 0 .5rem;">芝生の代わり2</h2>
-<p style="margin:0 0 .6rem;">芝生の代わりとして、夏は、グリーン以外は、日照りと雑草と踏みつけに強いトールフェスク。グリーンは夏の日照りと踏みつけに強く芝目が細かいバミューダティフトン、高麗芝、野芝(日本芝)。冬は、グリーン以外は、日照りと冬の乾燥と踏みつけに強いトールフェスク。グリーンは、ケンタッキーブルーグラスなども御座います。</p>
-<p style="margin:0 0 .6rem;">夏に強い暖地型(ティフトン・高麗芝など)は冬に休眠して茶色くなるため、秋に寒地型(ケンタッキーブルーグラス・ペレニアルライグラス等)の種をまくウィンターオーバーシードで一年中緑を保てます。グリーン用は低く密に、それ以外は少し長めに刈ると、それぞれの耐久性と美しさが引き出されます。</p>
-<h2 style="font-size:1.3rem;margin:1rem 0 .5rem;">芝生の代わり1</h2>
-<p style="margin:0;font-weight:700;">ロンギカウリスタイムとクラピアの比較</p>
-<div class="tw"><table><tr><th>評価項目</th><th>ロンギカウリスタイム</th><th>クラピア</th><th>備考・解説</th></tr><tr><td>根が深い</td><td>△</td><td>◎</td><td>クラピアは地中深くまで根を張るため抜群に強固です。タイムは匍匐して広がりますが、根は浅めです。</td></tr><tr><td>枯れにくい</td><td>○</td><td>○</td><td>両者ともに非常に強健な植物ですが、過酷な環境により一時的に見た目が悪くなることはあります。</td></tr><tr><td>冬の乾燥に強い</td><td>◎</td><td>○</td><td>ロンギカウリスタイムは乾燥した地中海沿岸原産のため、冬の乾燥に非常に強いです。</td></tr><tr><td>雑草に強い(緻密性)</td><td>○</td><td>◎</td><td>クラピアの緻密さは圧倒的で、隙間なく地面を覆い雑草を強く抑制します。タイムも広がれば抑制します。</td></tr><tr><td>踏みつけに強い</td><td>△</td><td>◎</td><td>クラピアは踏まれるほど緻密に低く育ちます。タイムは多少の踏みつけには耐えますが、頻繁な歩行にはやや弱いです。</td></tr><tr><td>きめ細かく隙間なく生える</td><td>○</td><td>◎</td><td>クラピアは非常に葉が小さく、密度の高いグリーンカーペットを作ります。タイムは少しふんわりと立ち上がります。</td></tr><tr><td>冬でも紅葉しない(常緑)</td><td>◎</td><td>×</td><td>最大の相違点です。ロンギカウリスタイムは冬も緑を保ちます(寒冷地では茶色くなることも)。クラピアは冬に必ず紅葉・冬枯れして茶色くなります。</td></tr></table></div>
-<p style="margin:1rem 0 0;font-weight:700;">種類別の比較</p>
-<div class="tw"><table><tr><th>種類</th><th>夏の暑さ</th><th>日照り</th><th>冬の乾燥</th><th>きめ細かさ・雑草</th><th>踏みつけ</th><th>緑・飛び石</th><th>夏の緑</th><th>冬の緑</th></tr><tr><td>トールフェスク</td><td>○</td><td>◎</td><td>◎</td><td>△</td><td>◎</td><td>△</td><td>○</td><td>◎</td></tr><tr><td>ケンタッキーブルーグラス</td><td>△〜×</td><td>△</td><td>○</td><td>◎</td><td>◎</td><td>△</td><td>△</td><td>○</td></tr><tr><td>ロンギカウリスタイム</td><td>△</td><td>◎</td><td>◎</td><td>○</td><td>△</td><td>◎</td><td>○</td><td>◎</td></tr><tr><td>クラピア</td><td>◎</td><td>◎</td><td>△</td><td>◎(夏)</td><td>△〜○</td><td>○</td><td>◎</td><td>×(休眠)</td></tr><tr><td>高麗芝・野芝(日本芝)</td><td>◎</td><td>◎</td><td>△</td><td>○</td><td>◎</td><td>△</td><td>◎</td><td>×(休眠)</td></tr><tr><td>バミューダ・ティフトン</td><td>◎</td><td>◎</td><td>△</td><td>◎</td><td>◎(最強)</td><td>△</td><td>◎</td><td>×</td></tr><tr><td>タマリュウ(ジャノヒゲ)</td><td>○</td><td>○</td><td>◎</td><td>◎</td><td>△</td><td>◎</td><td>◎</td><td>◎</td></tr><tr><td>ホワイトクローバー</td><td>△</td><td>△</td><td>○</td><td>○</td><td>○</td><td>○</td><td>◎</td><td>○</td></tr><tr><td>セダム類</td><td>◎</td><td>◎</td><td>○</td><td>○</td><td>×</td><td>◎</td><td>◎</td><td>○</td></tr><tr><td>ディコンドラ(アオイゴケ)</td><td>○</td><td>△</td><td>○</td><td>◎</td><td>△</td><td>◎</td><td>◎</td><td>○</td></tr></table></div>
-<p style="margin:0;">◎強い/○普通/△やや弱い/×弱い(目安、関東〜西日本の平地想定)</p>
-</section>
-"#;
+const LAWN_LINK_HTML: &str = r#"<details id="lawn-link" style="max-width:56rem;margin:.6rem auto;padding:.3rem 1rem;border:1px solid rgba(128,128,128,.5);border-radius:10px;text-align:left;line-height:1.9;"><summary style="cursor:pointer;font-weight:bold;">🌱 安全性の高い雑草用ワイヤーソー・芝生の代わり / Weed wire saw and lawn alternatives</summary><ul style="margin:.3rem 0 .6rem;padding-left:1.4rem;"><li><a href="https://aruaru.tokyo/lawn#wire-saw">安全性の高い雑草用ワイヤーソー・雑草対策</a></li><li><a href="https://aruaru.tokyo/lawn#lawn-alternatives">芝生の代わり</a></li></ul></details>"#;
 const HDD_LINKS_HTML: &str = r#"<section class="top-minkan" style="max-width:42rem;margin:1rem auto;text-align:center;">
 <p style="font-size:1.2rem;margin:1rem 0;">民間ガン治療法<br><br>ボランティア情報<br><br><a href="https://ameblo.jp/www-aon/entry-12981774738.html" target="_blank" rel="noopener noreferrer">https://ameblo.jp/www-aon/entry-12981774738.html</a><br><a href="https://ameblo.jp/www-aon/entry-12984460080.html" target="_blank" rel="noopener noreferrer">https://ameblo.jp/www-aon/entry-12984460080.html</a></p>
 </section>
@@ -3897,32 +3891,6 @@ Wi-Fi → 詳細設定の中にある場合も → 「プライベートDNS」�
     page_shell("困った時は", body)
 }
 
-/// スマホ紹介コーナー(正本はaruaru.tokyo)。起動時は同梱の写し(`assets/smartphone-corner.html`)を使い、
-/// 5分ごとにaruaru.tokyoから取り直して差し替える(取得失敗時は直前の内容のまま)。
-/// aruaru.tokyoを編集すると自動でaudiocafe.tokyoに連動して反映される(2026-11-16、ユーザー指示)。
-static SMARTPHONE_CORNER: Lazy<std::sync::RwLock<String>> =
-    Lazy::new(|| std::sync::RwLock::new(include_str!("../assets/smartphone-corner.html").to_string()));
-const SMARTPHONE_CORNER_URL: &str = "https://aruaru.tokyo/smartphone-corner.html";
-
-async fn refresh_smartphone_corner() -> Result<(), String> {
-    let client = reqwest::Client::builder().timeout(std::time::Duration::from_secs(20)).build().map_err(|e| e.to_string())?;
-    let resp = client.get(SMARTPHONE_CORNER_URL).send().await.map_err(|e| e.to_string())?;
-    if !resp.status().is_success() {
-        return Err(format!("HTTP {}", resp.status()));
-    }
-    let text = resp.text().await.map_err(|e| e.to_string())?;
-    // 想定外の内容(エラーページ等)や極端な大きさは採用しない。
-    if text.len() > 4 * 1024 * 1024 || !text.contains("pixel-intro") {
-        return Err("unexpected content".to_string());
-    }
-    *SMARTPHONE_CORNER.write().map_err(|e| e.to_string())? = text;
-    Ok(())
-}
-
-fn smartphone_corner_html() -> String {
-    SMARTPHONE_CORNER.read().map(|g| g.clone()).unwrap_or_default()
-}
-
 #[tokio::main]
 async fn main() -> Result<(), std::io::Error> {
     tracing_subscriber::fmt::init();
@@ -3951,14 +3919,6 @@ async fn main() -> Result<(), std::io::Error> {
         return Ok(());
     }
 
-    tokio::spawn(async {
-        loop {
-            if let Err(e) = refresh_smartphone_corner().await {
-                tracing::warn!("スマホコーナーの取り込みに失敗(直前の内容を使用): {e}");
-            }
-            tokio::time::sleep(std::time::Duration::from_secs(300)).await;
-        }
-    });
     let router = hyper_compat::Router::new()
         .route(
             Method::GET,
@@ -3968,7 +3928,7 @@ async fn main() -> Result<(), std::io::Error> {
                     let query = hyper_compat::query_params(&req);
                     hyper_compat::html_response(StatusCode::OK, page_shell("AUDIOCAFE | World — Select Your Language", &render_top_body(&query)).replacen("<body>
 ", &format!("<body>
-{}{}{}{}{}{}{}{}{}{}", include_str!("site_search.html"), GITHUB_LINE_HTML, patent_top_html(), include_str!("yf23_videos.html"), EASYWEB_LINE_HTML, smartphone_corner_html(), TOP_AMP_HTML, LAWN_TOP_HTML, HDD_LINKS_HTML, AEON_TRAINING_HTML), 1))
+{}{}{}{}{}{}{}{}", include_str!("site_search.html"), GITHUB_LINE_HTML, patent_top_html() + SMARTPHONE_LINK_HTML + LAWN_LINK_HTML, include_str!("yf23_videos.html"), EASYWEB_LINE_HTML, TOP_AMP_HTML, HDD_LINKS_HTML, AEON_TRAINING_HTML), 1))
                 })
             }),
         )
