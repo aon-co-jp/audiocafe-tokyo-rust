@@ -2888,6 +2888,8 @@ const AEON_TRAINING_HTML: &str = r#"<section id="aeon-ai-training" style="max-wi
 </section>
 "#;
 
+const AMP_LINK_HTML: &str = r#"<details id="amp-link" style="max-width:56rem;margin:.6rem auto;padding:.3rem 1rem;border:1px solid rgba(128,128,128,.5);border-radius:10px;text-align:left;line-height:1.9;"><summary style="cursor:pointer;font-weight:bold;">🔊 アンプの設計書 / Amplifier design documents</summary><p style="margin:.3rem 0 .6rem;"><a href="https://audiocafe.tokyo/amp">アンプの設計書・回路図のページを開く / Open the amplifier designs and schematics</a></p></details>"#;
+const HITACHI_VIDEOS_HTML: &str = include_str!("hitachi_videos.html");
 const LAWN_LINK_HTML: &str = r#"<details id="lawn-link" style="max-width:56rem;margin:.6rem auto;padding:.3rem 1rem;border:1px solid rgba(128,128,128,.5);border-radius:10px;text-align:left;line-height:1.9;"><summary style="cursor:pointer;font-weight:bold;">🌱 安全性の高い雑草用ワイヤーソー・芝生の代わり / Weed wire saw and lawn alternatives</summary><ul style="margin:.3rem 0 .6rem;padding-left:1.4rem;"><li><a href="https://aruaru.tokyo/lawn#wire-saw">安全性の高い雑草用ワイヤーソー・雑草対策</a></li><li><a href="https://aruaru.tokyo/lawn#lawn-alternatives">芝生の代わり</a></li></ul></details>"#;
 const HDD_LINKS_HTML: &str = r#"<section class="top-minkan" style="max-width:42rem;margin:1rem auto;text-align:center;">
 <p style="font-size:1.2rem;margin:1rem 0;">民間ガン治療法<br><br>ボランティア情報<br><br><a href="https://ameblo.jp/www-aon/entry-12981774738.html" target="_blank" rel="noopener noreferrer">https://ameblo.jp/www-aon/entry-12981774738.html</a><br><a href="https://ameblo.jp/www-aon/entry-12984460080.html" target="_blank" rel="noopener noreferrer">https://ameblo.jp/www-aon/entry-12984460080.html</a></p>
@@ -3922,13 +3924,23 @@ async fn main() -> Result<(), std::io::Error> {
     let router = hyper_compat::Router::new()
         .route(
             Method::GET,
+            "/amp",
+            Arc::new(|_req, _params| {
+                Box::pin(async move {
+                    let body = format!(r#"<p><a href="/">audiocafe.tokyo トップへ / Home</a></p><h1>アンプの設計書 / Amplifier design documents</h1>{TOP_AMP_HTML}"#);
+                    hyper_compat::html_response(StatusCode::OK, page_shell("アンプの設計書 | audiocafe.tokyo", &body))
+                })
+            }),
+        )
+        .route(
+            Method::GET,
             "/",
             Arc::new(|req, _params| {
                 Box::pin(async move {
                     let query = hyper_compat::query_params(&req);
                     hyper_compat::html_response(StatusCode::OK, page_shell("AUDIOCAFE | World — Select Your Language", &render_top_body(&query)).replacen("<body>
 ", &format!("<body>
-{}{}{}{}{}{}{}{}", include_str!("site_search.html"), GITHUB_LINE_HTML, patent_top_html() + SMARTPHONE_LINK_HTML + LAWN_LINK_HTML, include_str!("yf23_videos.html"), EASYWEB_LINE_HTML, TOP_AMP_HTML, HDD_LINKS_HTML, AEON_TRAINING_HTML), 1))
+{}{}{}{}{}{}{}", include_str!("site_search.html"), GITHUB_LINE_HTML, patent_top_html() + AMP_LINK_HTML + HITACHI_VIDEOS_HTML + SMARTPHONE_LINK_HTML + LAWN_LINK_HTML, include_str!("yf23_videos.html"), EASYWEB_LINE_HTML, HDD_LINKS_HTML, AEON_TRAINING_HTML), 1))
                 })
             }),
         )
