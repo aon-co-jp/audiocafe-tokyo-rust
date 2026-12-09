@@ -439,7 +439,7 @@ async fn doda_crawl_category(client: &reqwest::Client, url: &str, max: usize) ->
 /// (PHP版と同じ「失敗時は前回キャッシュを維持」というフェイルセーフ)。
 fn load_prev_doda_cache() -> Option<Value> {
     let text = std::fs::read_to_string("aruaru/doda-jobs-cache.json").ok()?;
-    rust_json::parse_strict(&text).ok()
+    rjson::parse_strict(&text).ok()
 }
 
 pub async fn doda_run_crawl() -> Value {

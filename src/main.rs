@@ -8,7 +8,7 @@
 //! `*-cache.json`(ファイルベースキャッシュ、`https://audiocafe.tokyo/`
 //! 直下に静的公開済み)によるジャンル別ランキング表示。このRust側は
 //! そのキャッシュJSONをHTTP経由で取得し(サーバー間の直接ファイル共有を
-//! 前提にしない、疎結合)、[`rust_json`](https://github.com/aon-co-jp/Rust-JSON)
+//! 前提にしない、疎結合)、[`rjson`](https://github.com/aon-co-jp/RJSON)
 //! (`parse_strict`)でパースして汎用的にレンダリングする。
 //!
 //! キャッシュのスキーマは完全には統一されていない(地域別
@@ -32,7 +32,7 @@ mod seed_urls;
 
 use open_runo_router::hyper_compat::{self, Params};
 use hyper::{Method, StatusCode};
-// JSONは速い値の型(`sonic_rs::Value`)で読む(RS-JSONの方針、2026-10-16)。
+// JSONは速い値の型(`sonic_rs::Value`)で読む(RJSONの方針、2026-10-16)。
 // 旧`serde_json::Value`はキーをアルファベット順に持っていたため、表の列順などが変わらないよう
 // `sorted_entries`で同じ順序に揃えている。
 use sonic_rs::{JsonContainerTrait, JsonValueTrait, Value};
@@ -341,12 +341,12 @@ async fn fetch_cache(filename: &str) -> Result<Value, String> {
     parse_cache_json(&text)
 }
 
-/// キャッシュJSONを、`RS-JSON`の安全な厳密モード+速い値の型で読む。
+/// キャッシュJSONを、`RJSON`の安全な厳密モード+速い値の型で読む。
 /// 上限は16 MiB・深さ32・重複キー拒否(ローカルのキャッシュは信頼できるが、HTTP経由の
 /// フォールバックは外部の入力なので、どちらも同じ上限で読む)。
 fn parse_cache_json(text: &str) -> Result<Value, String> {
-    let limits = rust_json::Limits { max_bytes: 16 * 1024 * 1024, max_depth: 32, reject_duplicate_keys: true };
-    rust_json::parse_secure_sonic(text, &limits).map_err(|e| e.to_string())
+    let limits = rjson::Limits { max_bytes: 16 * 1024 * 1024, max_depth: 32, reject_duplicate_keys: true };
+    rjson::parse_secure_sonic(text, &limits).map_err(|e| e.to_string())
 }
 
 /// オブジェクトの(キー, 値)を**キーのアルファベット順**で返す。旧`serde_json::Value`

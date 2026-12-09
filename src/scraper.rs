@@ -12,7 +12,7 @@
 //!   させたが、共通の「相対URLをbase_urlから絶対化する」処理を
 //!   [`resolve_url`]という1つの関数に集約した(PHP側は`<a>`用と`<img>`用に
 //!   ほぼ同じ絶対化ロジックが2箇所に重複していた)。
-//! - キャッシュ永続化(TTL 86400秒)は[`rust_json`](https://github.com/aon-co-jp/Rust-JSON)
+//! - キャッシュ永続化(TTL 86400秒)は[`rjson`](https://github.com/aon-co-jp/RJSON)
 //!   の`to_string_strict`/`parse_strict`を使う(このエコシステムの
 //!   JSON処理を1本化する方針に合わせる)。
 
@@ -214,7 +214,7 @@ fn load_cache() -> Option<Lists> {
         return None;
     }
     let text = std::fs::read_to_string(&path).ok()?;
-    rust_json::parse_strict(&text).ok().and_then(|v| serde_json::from_value(v).ok())
+    rjson::parse_strict(&text).ok().and_then(|v| serde_json::from_value(v).ok())
 }
 
 fn save_cache(lists: &Lists) {
