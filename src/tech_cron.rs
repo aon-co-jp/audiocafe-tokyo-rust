@@ -564,11 +564,11 @@ impl Ctx {
         }
     }
 
-    /// 版なし(`aruaru_llm.Llm`)を先に試し、無ければ旧名(`.v1`)へ。Versionless 方針。
+    /// 版なし(`aruaru_llm.Llm`)のみ。旧名(`.v1`)は 2026-12-12 に削除(本番で旧名404を実測)。
     async fn llm_post(&mut self, method: &str, body: String, timeout: u64) -> Option<(u16, String)> {
         let prefixes: Vec<String> = match &self.llm_prefix {
             Some(p) => vec![p.clone()],
-            None => vec!["/aruaru_llm.Llm/".into(), "/aruaru_llm.v1.Llm/".into()],
+            None => vec!["/aruaru_llm.Llm/".into()],
         };
         for p in prefixes {
             let url = format!("{}{}{}", self.llm_url(), p, method);
