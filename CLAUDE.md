@@ -1647,3 +1647,11 @@ Rust版のものになっているかを必ず確認すること(ステータス
 ## 2026-12-12 audiocafe-tokyo-rust: 旧 `.v1` の予備経路を削除 / dropped the `.v1` fallback
 **日本語**: 本番の aruaru-llm は版なし `aruaru_llm.Llm/Generate` が 400(到達)、旧 `.v1` が 404、aruaru-llm のコードにも `.v1` は無いため、`src/tech_cron.rs` の旧名への切り替えを削除(`cargo check` 成功)。**未了**: 本番バイナリの入れ替え(挙動は変わらない)。手元の `Cargo.lock` に別の未コミット変更があり、コミットしていない。
 **English**: In production aruaru-llm answers 400 on versionless `aruaru_llm.Llm/Generate` and 404 on old `.v1`, and its code has no `.v1`, so the fallback in `src/tech_cron.rs` was removed (`cargo check` passes). **Open**: swapping the production binary (behaviour unchanged). A separate uncommitted `Cargo.lock` change in the local clone was not committed.
+
+## audiocafe-tokyo-rust — shared review / 共通レビュー
+
+Check navigation edits independently of video deduplication.
+
+ナビゲーションの編集と動画の重複排除は分けて検証します。
+
+Use the checks in [AGENTS.md](AGENTS.md) for Claude, ChatGPT and Codex. / Claude、ChatGPT、Codex で同じ確認手順を使います。
