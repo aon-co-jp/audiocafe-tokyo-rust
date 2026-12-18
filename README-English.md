@@ -47,3 +47,7 @@ The full procedure, systemd and nginx files are in `PORTING.md` and `deploy/vps/
 ## Job-seeking notice
 
 Added a full-remote job-seeking notice immediately below both site search bars. Resume/work-history PDF and Excel files are linked by document labels; raw URLs are not rendered in the page text.
+
+## Recommended audio videos
+
+The homepage lists the KRS 4351 build, the 400 kg Kyoto speaker feature and the ACAPELLA Plasma Speakers system. Clicking a YouTube thumbnail starts inline playback; Facebook destinations remain plain text links. Video `Uj_9MEriQjU` is titled `$2,37 Million Dollars ACAPELLA Plasma Speakers Stereo System`.

@@ -220,3 +220,7 @@ GitHub 直下の Ameblo リンクからトップページに戻り、動画リ�
 ## 就職活動案内
 
 両サイトの検索欄の直下に、フルリモート希望の就職活動案内を追加。履歴書・職歴書のPDF/Excelは書類名をリンク表示し、URL文字列は本文に出さない。
+
+## オーディオ動画 / Recommended audio videos
+
+トップページに KRS 4351、総重量400キロの京都のスピーカー、ACAPELLA Plasma Speakers の3件を掲載。YouTube のサムネイルをクリックすると動画を再生し、Facebook は文字リンクだけを表示する。`Uj_9MEriQjU` には `$2,37 Million Dollars ACAPELLA Plasma Speakers Stereo System` のタイトルを付ける。
