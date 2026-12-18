@@ -42,3 +42,8 @@ Added five online-learning sites and the research article (`ONLINE_LEARNING_LIST
 **Not done**: showing the AI-made learning links (`aruaru/aruaru-tech-learning-ai-cache.json`, 80 technologies, ~770 links, prices corrected) in the Rust app.
 **Moving servers**: production is `/root/audiocafe-tokyo-rust`: `cargo build --release` then `systemctl restart audiocafe-tokyo-rust.service` (port 4400). It reads the cache JSON from `/var/www/audiocafe.tokyo`, so the PHP daily crawl must run first.
 The full procedure, systemd and nginx files are in `PORTING.md` and `deploy/vps/` of `audiocafe-tokyo`.
+
+
+## Job-seeking notice
+
+Added a full-remote job-seeking notice immediately below both site search bars. Resume/work-history PDF and Excel files are linked by document labels; raw URLs are not rendered in the page text.

@@ -215,3 +215,8 @@ Follow the Ameblo link below GitHub and return to the homepage. Check that video
 GitHub 直下の Ameblo リンクからトップページに戻り、動画リンクが引き続き同じ項目を開くことを確認します。
 
 [PORTING.md](PORTING.md) · [POLICY.md](POLICY.md) · [AGENTS.md](AGENTS.md)
+
+
+## 就職活動案内
+
+両サイトの検索欄の直下に、フルリモート希望の就職活動案内を追加。履歴書・職歴書のPDF/Excelは書類名をリンク表示し、URL文字列は本文に出さない。
