@@ -22,6 +22,8 @@
 //! それ以外のオブジェクト配列・ネストしたオブジェクトは再帰)。
 
 mod cron;
+mod news_backup;
+mod site_panel;
 mod nevico;
 mod i18n_pages;
 mod static_files;
@@ -3931,10 +3933,16 @@ async fn main() -> Result<(), std::io::Error> {
                     let query = hyper_compat::query_params(&req);
                     hyper_compat::html_response(StatusCode::OK, page_shell("AUDIOCAFE | World — Select Your Language", &render_top_body(&query)).replacen("<body>
 ", &format!("<body>
-{}{}{}{}{}{}{}", include_str!("site_search.html"), GITHUB_LINE_HTML, patent_top_html() + AMP_LINK_HTML + HITACHI_VIDEOS_HTML + SMARTPHONE_LINK_HTML + LAWN_LINK_HTML, include_str!("yf23_videos.html"), EASYWEB_LINE_HTML, HDD_LINKS_HTML, AEON_TRAINING_HTML), 1))
+{}{}{}{}{}{}{}{}", include_str!("site_search.html"), site_panel::panel(), GITHUB_LINE_HTML, patent_top_html() + AMP_LINK_HTML + HITACHI_VIDEOS_HTML + SMARTPHONE_LINK_HTML + LAWN_LINK_HTML, include_str!("yf23_videos.html"), EASYWEB_LINE_HTML, HDD_LINKS_HTML, AEON_TRAINING_HTML), 1))
                 })
             }),
         )
+        .route(Method::GET, "/news-backup", Arc::new(|req, _params| Box::pin(async move {
+            match news_backup::render(req.uri().query().unwrap_or("")).await {
+                Ok(body) => hyper_compat::html_response(StatusCode::OK, body),
+                Err(status) => hyper_compat::html_response(StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), String::new()),
+            }
+        })))
         .route(Method::GET, "/healthz", Arc::new(|_req, _params| Box::pin(async move { healthz_response() })))
         .route(
             Method::GET,
