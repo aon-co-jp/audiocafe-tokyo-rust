@@ -1592,7 +1592,7 @@ dependencies = [
 
 [[package]]
 name = "open-runo-db"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "chrono",
