@@ -17,9 +17,9 @@ jobs:
       - run: python3 tools/update_maintenance.py
       - name: Commit when changed
         run: |
-          git add MAINTENANCE.md
+          git add MAINTENANCE.md MAINTENANCE.japan.md
           git diff --cached --quiet && exit 0
           git config user.name "maintenance-doc[bot]"
           git config user.email "maintenance-doc@users.noreply.github.com"
-          git commit -qm "docs: update MAINTENANCE.md"
+          git commit -qm "docs: update maintenance guides"
           git push -q || { git fetch -q origin main && git rebase -q origin/main && git push -q; }
